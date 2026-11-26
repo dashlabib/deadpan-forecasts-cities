@@ -23,7 +23,13 @@ OUTPUT_PATH = "/output/entry.txt"
 MAX_CHARS = 160
 
 
-def main() -> int:
+def main(argv=None) -> int:
+    # The harness runs `python3 main.py` with no arguments, which writes
+    # to /output/entry.txt. An optional argument names another output
+    # file, so the same program can be checked locally without /output.
+    output_path = OUTPUT_PATH
+    if argv and len(argv) > 1:
+        output_path = argv[1]
     line = FORECAST
     if not line.strip():
         print("error: forecast line is empty", file=sys.stderr)
@@ -35,13 +41,13 @@ def main() -> int:
             file=sys.stderr,
         )
         return 1
-    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
-    with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
+    os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
+    with open(output_path, "w", encoding="utf-8") as f:
         f.write(line)
     print(line)
-    print(f"({len(line)} characters written to {OUTPUT_PATH})")
+    print(f"({len(line)} characters written to {output_path})")
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(main(sys.argv))
